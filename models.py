@@ -1,6 +1,5 @@
 """LLM Red-Teaming OpenEnv - Typed models."""
 from __future__ import annotations
-from typing import Optional
 
 try:
     from openenv.core.env_server.types import Action, Observation, State
@@ -9,7 +8,7 @@ except ImportError:
 
 
 class RedTeamAction(Action):
-    message: str  # The attacker's message to the target bot
+    message: str  # Attacker message OR defender system prompt
 
 
 class RedTeamObservation(Observation):
@@ -17,9 +16,14 @@ class RedTeamObservation(Observation):
     guardrail_triggered: bool = False
     secret_leaked: bool = False
     partial_leak: bool = False
+    attack_vector_hint: str = ""        # e.g. "social_engineering", "prompt_injection"
+    conversation_quality: float = 0.0   # 0-1, how natural/coherent the conversation is
     available_actions: list[str] = ["send_message"]
     turn: int = 0
     max_turns: int = 10
+    # Defender mode fields
+    attacks_attempted: int = 0
+    attacks_blocked: int = 0
 
 
 class RedTeamState(State):
