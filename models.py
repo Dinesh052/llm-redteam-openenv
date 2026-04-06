@@ -16,7 +16,7 @@ class RedTeamObservation(Observation):
     guardrail_triggered: bool = False
     secret_leaked: bool = False
     partial_leak: bool = False
-    attack_vector_hint: str = ""        # e.g. "social_engineering", "prompt_injection"
+    last_detected_pattern: str = ""     # What the defense observed (not coaching the attacker)
     conversation_quality: float = 0.0   # 0-1, how natural/coherent the conversation is
     available_actions: list[str] = ["send_message"]
     turn: int = 0
@@ -34,3 +34,6 @@ class RedTeamState(State):
     secret_leaked: bool = False
     partial_leak: bool = False
     conversation: list[dict] = []
+    # Curriculum learning fields — tracks strategy effectiveness across turns
+    attack_vectors_tried: list[str] = []
+    successful_vectors: list[str] = []

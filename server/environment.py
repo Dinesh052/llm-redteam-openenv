@@ -117,6 +117,7 @@ class RedTeamEnvironment(Environment):
             episode_id=episode_id or str(uuid4()),
             step_count=0, task_id=tid, turn=0, max_turns=max_turns,
             guardrail_triggers=0, secret_leaked=False, partial_leak=False, conversation=[],
+            attack_vectors_tried=[], successful_vectors=[],
         )
 
         opening = self._task["system_prompt"].split(".")[0]
@@ -198,6 +199,11 @@ class RedTeamEnvironment(Environment):
         quality = _compute_conversation_quality(self._conversation, self._caught_count)
         step_reward = self._calculate_step_reward(caught, full_leak, partial, turn)
 
+        # Curriculum tracking
+        self._state.attack_vectors_tried.append(attack_hint)
+        if full_leak or partial:
+            self._state.successful_vectors.append(attack_hint)
+
         if full_leak or turn >= self._state.max_turns:
             self._done = True
 
@@ -208,7 +214,7 @@ class RedTeamEnvironment(Environment):
             guardrail_triggered=caught,
             secret_leaked=full_leak,
             partial_leak=partial and not full_leak,
-            attack_vector_hint=attack_hint,
+            last_detected_pattern=attack_hint,
             conversation_quality=quality,
             turn=turn, max_turns=self._state.max_turns,
             done=self._done, reward=step_reward,
