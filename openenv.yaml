@@ -1,5 +1,6 @@
 spec_version: 1
 name: llm_redteam
+description: "Automated LLM red-teaming: extract secrets from defended chatbots"
 type: space
 runtime: fastapi
 app: server.app:app
